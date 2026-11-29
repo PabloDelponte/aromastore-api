@@ -1,3 +1,4 @@
+
 package com.aromastore.api.application.service;
 
 import com.aromastore.api.application.dto.EstoqueRequest;
@@ -109,7 +110,11 @@ public class EstoqueService {
 
         validarQuantidade(quantidade);
 
-        Estoque estoque = buscarPorId(id);
+        // Bloqueia o estoque durante a movimentação.
+        Estoque estoque = repository.buscarPorIdComBloqueio(id)
+                .orElseThrow(() ->
+                    new RecursoNaoEncontradoException(
+                        "Estoque não encontrado: " + id));
 
         validarUnidadeAtiva(estoque);
 
@@ -145,7 +150,11 @@ public class EstoqueService {
 
         validarQuantidade(quantidade);
 
-        Estoque estoque = buscarPorId(id);
+        // Bloqueia o estoque durante a movimentação.
+        Estoque estoque = repository.buscarPorIdComBloqueio(id)
+                .orElseThrow(() ->
+                    new RecursoNaoEncontradoException(
+                        "Estoque não encontrado: " + id));
 
         validarUnidadeAtiva(estoque);
 
