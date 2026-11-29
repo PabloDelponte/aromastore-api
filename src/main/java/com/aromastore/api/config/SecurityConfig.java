@@ -2,9 +2,9 @@ package com.aromastore.api.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import jakarta.servlet.DispatcherType;
 
 @Configuration
 public class SecurityConfig {
@@ -14,12 +14,26 @@ public class SecurityConfig {
             throws Exception {
 
         http
+            .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/health").permitAll()
                 .requestMatchers(
-                    HttpMethod.GET,
+                    "/swagger-ui/**",
+                    "/swagger-ui.html",
+                    "/v3/api-docs/**"
+                ).permitAll()
+                .requestMatchers(
                     "/api/produtos",
                     "/api/produtos/**"
+                ).permitAll()
+                .requestMatchers(
+                    "/api/unidades",
+                    "/api/unidades/**"
+                ).permitAll()
+                .requestMatchers(
+                    "/api/estoques",
+                    "/api/estoques/**"
                 ).permitAll()
                 .anyRequest().authenticated()
             )
