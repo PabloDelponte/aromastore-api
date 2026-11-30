@@ -486,3 +486,24 @@ GitHub: https://github.com/PabloDelponte
 ---
 
 Projeto desenvolvido para fins acadêmicos.
+## Documentação pública e testes funcionais
+
+- Swagger UI: https://pablodelponte.github.io/aromastore-api/
+- OpenAPI: https://github.com/PabloDelponte/aromastore-api/blob/main/openapi.json
+- Coleção Postman: https://github.com/PabloDelponte/aromastore-api/blob/main/AromaStore.postman_collection.json
+
+### Resultados dos testes
+
+Testes executados em 30/11/2026:
+
+- 22 cenários executados.
+- 34 verificações aprovadas.
+- 100% de aprovação.
+- Nenhuma falha ou erro de execução.
+- Tempo total: 2,137 segundos.
+- Tempo médio de resposta: 46 ms.
+
+A documentação pública é destinada à consulta.
+A API deve ser executada localmente na porta 8080.
+Os pagamentos são simulados, sem transações financeiras reais.
+
