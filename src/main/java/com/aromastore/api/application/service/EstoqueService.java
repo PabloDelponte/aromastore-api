@@ -1,4 +1,3 @@
-
 package com.aromastore.api.application.service;
 
 import com.aromastore.api.application.dto.EstoqueRequest;
@@ -24,17 +23,20 @@ public class EstoqueService {
     private final ProdutoService produtoService;
     private final UnidadeService unidadeService;
     private final MovimentacaoEstoqueRepository movimentacaoRepository;
+    private final AuditoriaService auditoriaService;
 
     public EstoqueService(
             EstoqueRepository repository,
             ProdutoService produtoService,
             UnidadeService unidadeService,
-            MovimentacaoEstoqueRepository movimentacaoRepository) {
+            MovimentacaoEstoqueRepository movimentacaoRepository,
+            AuditoriaService auditoriaService) {
 
         this.repository = repository;
         this.produtoService = produtoService;
         this.unidadeService = unidadeService;
         this.movimentacaoRepository = movimentacaoRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -80,6 +82,14 @@ public class EstoqueService {
                 )
             );
         }
+
+        // Auditoria do cadastro de estoque
+        auditoriaService.registrar(
+                "CADASTRO_ESTOQUE",
+                "ESTOQUE",
+                estoque.getId(),
+                "SUCESSO"
+        );
 
         return estoque;
     }
@@ -142,6 +152,14 @@ public class EstoqueService {
             )
         );
 
+        // Auditoria da entrada de estoque
+        auditoriaService.registrar(
+                "ENTRADA_ESTOQUE",
+                "ESTOQUE",
+                estoque.getId(),
+                "SUCESSO"
+        );
+
         return estoque;
     }
 
@@ -180,6 +198,14 @@ public class EstoqueService {
                 saldoAnterior,
                 saldoAtual
             )
+        );
+
+        // Auditoria da saída de estoque
+        auditoriaService.registrar(
+                "SAIDA_ESTOQUE",
+                "ESTOQUE",
+                estoque.getId(),
+                "SUCESSO"
         );
 
         return estoque;

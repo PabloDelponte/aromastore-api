@@ -24,19 +24,22 @@ public class PedidoService {
     private final EstoqueRepository estoqueRepository;
     private final UnidadeService unidadeService;
     private final ProdutoService produtoService;
+    private final AuditoriaService auditoriaService;
 
     public PedidoService(
             PedidoRepository pedidoRepository,
             ItemPedidoRepository itemPedidoRepository,
             EstoqueRepository estoqueRepository,
             UnidadeService unidadeService,
-            ProdutoService produtoService) {
+            ProdutoService produtoService,
+            AuditoriaService auditoriaService) {
 
         this.pedidoRepository = pedidoRepository;
         this.itemPedidoRepository = itemPedidoRepository;
         this.estoqueRepository = estoqueRepository;
         this.unidadeService = unidadeService;
         this.produtoService = produtoService;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -114,7 +117,17 @@ public class PedidoService {
 
         pedido.setValorTotal(valorTotal);
 
-        return pedidoRepository.save(pedido);
+        Pedido pedidoSalvo = pedidoRepository.save(pedido);
+
+        // Registro de auditoria da criação do pedido
+        auditoriaService.registrar(
+                "CRIACAO_PEDIDO",
+                "PEDIDO",
+                pedidoSalvo.getId(),
+                "SUCESSO"
+        );
+
+        return pedidoSalvo;
     }
 
     public List<Pedido> listarTodos() {

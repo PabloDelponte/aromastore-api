@@ -1,4 +1,3 @@
-
 package com.aromastore.api.application.service;
 
 import com.aromastore.api.application.dto.PagamentoRequest;
@@ -25,6 +24,7 @@ public class PagamentoService {
     private final EstoqueRepository estoqueRepository;
     private final EstoqueService estoqueService;
     private final GatewayPagamentoMock gateway;
+    private final AuditoriaService auditoriaService;
 
     public PagamentoService(
             PagamentoRepository pagamentoRepository,
@@ -32,7 +32,8 @@ public class PagamentoService {
             ItemPedidoRepository itemPedidoRepository,
             EstoqueRepository estoqueRepository,
             EstoqueService estoqueService,
-            GatewayPagamentoMock gateway) {
+            GatewayPagamentoMock gateway,
+            AuditoriaService auditoriaService) {
 
         this.pagamentoRepository = pagamentoRepository;
         this.pedidoRepository = pedidoRepository;
@@ -40,6 +41,7 @@ public class PagamentoService {
         this.estoqueRepository = estoqueRepository;
         this.estoqueService = estoqueService;
         this.gateway = gateway;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -75,6 +77,8 @@ public class PagamentoService {
                     "A unidade está desativada.");
         }
 
+        StatusPedido statusAnterior = pedido.getStatus();
+
         StatusPagamento resultado = gateway.processar(
                 request.simularAprovacao());
 
@@ -102,7 +106,29 @@ public class PagamentoService {
 
         pedidoRepository.save(pedido);
 
-        return pagamentoRepository.save(pagamento);
+        Pagamento pagamentoSalvo =
+                pagamentoRepository.save(pagamento);
+
+        // Auditoria do processamento do pagamento
+        auditoriaService.registrar(
+                "PROCESSAMENTO_PAGAMENTO",
+                "PAGAMENTO",
+                pagamentoSalvo.getId(),
+                resultado.name()
+        );
+
+        // Auditoria da alteração de status do pedido
+        if (statusAnterior != pedido.getStatus()) {
+
+            auditoriaService.registrar(
+                    "ALTERACAO_STATUS_PEDIDO",
+                    "PEDIDO",
+                    pedido.getId(),
+                    pedido.getStatus().name()
+            );
+        }
+
+        return pagamentoSalvo;
     }
 
     private void baixarEstoque(Pedido pedido) {

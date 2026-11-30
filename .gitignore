@@ -33,3 +33,9 @@ build/
 .vscode/
 # Banco de dados local
 data/
+# Logs da aplicacao
+*.log
+
+# Variaveis de ambiente
+.env
+!.env.example
