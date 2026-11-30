@@ -203,9 +203,15 @@ Com a aplicação em execução:
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
 - Health Check: http://localhost:8080/api/health
 
-A documentação é disponibilizada localmente.
-Não é necessário publicar a aplicação na internet
-para utilizar o Swagger.
+A documentação Swagger está disponível localmente para
+consulta e execução de requisições.
+
+Também existe uma versão pública para consulta dos
+contratos da API:
+
+https://pablodelponte.github.io/aromastore-api/
+
+A aplicação back-end permanece em execução local.
 
 ## 👥 Perfis de acesso
 
